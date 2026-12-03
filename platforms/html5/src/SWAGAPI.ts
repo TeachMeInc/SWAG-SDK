@@ -214,9 +214,20 @@ export default class SWAGAPI {
 
     // App warmup
     if (utils.getPlatform() === 'app') {
-      // eslint-disable-next-line no-console
-      console.log('[SWAG debug] Sending gameReady message to:', utils.getPlatform());
-      await messagesApi.trySendMessage('swag.gameReady', '');
+
+      utils.debug('Sending gameReady message to:', utils.getPlatform());
+      
+      try {
+
+        const response = await messagesApi.trySendMessage('swag.gameReady', '');
+
+        utils.debug('Got response from app:', response);
+
+      } catch(e) {
+        // TODO this should then fail to initialize, right?
+        utils.error('Unable to initialize app session', e);
+      }
+
     }
 
     // Splash screen
@@ -225,6 +236,9 @@ export default class SWAGAPI {
         ? this.options.splashScreen 
         : {};
       if (this.options.splashScreen === true || opts.showOnLoad) {
+
+        utils.debug('Showing splash screen...');
+
         document.body.classList.add('swag-splashScreen--open'); // hide toolbar
 
         splashScreenUi.show({
@@ -233,12 +247,21 @@ export default class SWAGAPI {
           onClickPlay: opts.onClickPlay,
           waitForAssets: opts.waitForAssets,
         });
+
+      } else {
+        utils.debug('Skipping splash screen');
       }
     }
 
     // Toolbar
     if (this.options.toolbar) {
-      await this.showToolbar();
+      try {
+        utils.debug('Showing toolbar');
+        await this.showToolbar();
+      } catch(e) {
+        // TODO should this cause a failure?
+        utils.error('Unable to initialize toolbar:', e);
+      }
     }
 
     /*
@@ -247,6 +270,9 @@ export default class SWAGAPI {
 
     this.ready = true;
     utils.log('Session ready for user', entity?._id, 'on date', utils.getDateString(), 'on', utils.getPlatform(), 'platform');
+
+    utils.debug(`Initialization successful, sending ${GlobalEventType.SESSION_READY} event`);
+
     globalEventHandler.dispatchEvent(new CustomEvent(GlobalEventType.SESSION_READY, { detail: { session_ready: true } }));
   }
 
