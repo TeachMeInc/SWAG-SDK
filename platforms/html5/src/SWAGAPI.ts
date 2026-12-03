@@ -214,23 +214,21 @@ export default class SWAGAPI {
 
     // App warmup
     if (utils.getPlatform() === 'app') {
-      // eslint-disable-next-line no-console
-      console.log('[SWAG debug] Sending gameReady message to:', utils.getPlatform());
+
+      utils.debug('Sending gameReady message to:', utils.getPlatform());
+      
       try {
+
         const response = await messagesApi.trySendMessage('swag.gameReady', '');
 
-        // eslint-disable-next-line no-console
-        console.log('[SWAG debug] Got response from app:', response);
+        utils.debug('Got response from app:', response);
+
       } catch(e) {
-        // TODO this should then fail to initialize
-
-        // eslint-disable-next-line no-console
-        console.error('Unable to initialize app session', e);
+        // TODO this should then fail to initialize, right?
+        utils.error('Unable to initialize app session', e);
       }
-    }
 
-    // eslint-disable-next-line no-console
-    console.log('[SWAG debug] Handling splash screen...');
+    }
 
     // Splash screen
     if (this.options.splashScreen) {
@@ -238,8 +236,8 @@ export default class SWAGAPI {
         ? this.options.splashScreen 
         : {};
       if (this.options.splashScreen === true || opts.showOnLoad) {
-        // eslint-disable-next-line no-console
-        console.log('[SWAG debug] Showing splash screen...');
+
+        utils.debug('Showing splash screen...');
 
         document.body.classList.add('swag-splashScreen--open'); // hide toolbar
 
@@ -249,24 +247,20 @@ export default class SWAGAPI {
           onClickPlay: opts.onClickPlay,
           waitForAssets: opts.waitForAssets,
         });
+
       } else {
-        // eslint-disable-next-line no-console
-        console.log('[SWAG debug] Skipping splash screen');
+        utils.debug('Skipping splash screen');
       }
     }
-
-    // eslint-disable-next-line no-console
-    console.log('[SWAG debug] Showing toolbar');
 
     // Toolbar
     if (this.options.toolbar) {
       try {
+        utils.debug('Showing toolbar');
         await this.showToolbar();
       } catch(e) {
         // TODO should this cause a failure?
-
-        // eslint-disable-next-line no-console
-        console.error('Unable to initialize toolbar:', e);
+        utils.error('Unable to initialize toolbar:', e);
       }
     }
 
@@ -277,8 +271,7 @@ export default class SWAGAPI {
     this.ready = true;
     utils.log('Session ready for user', entity?._id, 'on date', utils.getDateString(), 'on', utils.getPlatform(), 'platform');
 
-    // eslint-disable-next-line no-console
-    console.log(`[SWAG debug] Initialization successful, sending ${GlobalEventType.SESSION_READY} event`);
+    utils.debug(`Initialization successful, sending ${GlobalEventType.SESSION_READY} event`);
 
     globalEventHandler.dispatchEvent(new CustomEvent(GlobalEventType.SESSION_READY, { detail: { session_ready: true } }));
   }

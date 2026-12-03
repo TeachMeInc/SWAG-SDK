@@ -75,10 +75,12 @@ class MessagesAPI {
         window.removeEventListener('message', eventListener);
       };
 
+      // We need this timeout to be long enough to comfortably load on lower-spec devices. 
+      // The previous 100ms timeout was too fast for moderately old android phones.
       const timeoutRef = setTimeout(() => {
         completeRequest();
         reject(new Error(`Failed to send message for event ${eventName}. Reason: Timeout`));
-      }, 1000);
+      }, 2000);
 
       const eventListener = (event: { data: string }) => {
         const parsed = tryParse<MessagePayload>(event.data);
